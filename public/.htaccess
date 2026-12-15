@@ -1,0 +1,3 @@
+RewriteEngine On
+RewriteCond %{HTTP_HOST} ^www\.milabuh\.ru(?::[0-9]+)?$ [NC]
+RewriteRule ^ https://milabuh.ru%{REQUEST_URI} [R=301,L,NE]
