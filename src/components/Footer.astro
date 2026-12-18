@@ -11,7 +11,7 @@ const year = 2026;
           <span class="mark"><Icon name="logo" size={17} stroke="#fff" width={1.9} /></span>
           <span><b>{brand.name}</b><small>{brand.role}</small></span>
         </div>
-        <p>Бухгалтерское обслуживание ИП и ООО в Оренбурге и области.</p>
+        <p>Бухгалтерские услуги для ИП, ООО и частных лиц. Офис в Оренбурге, онлайн по России.</p>
         <div class="msgr">
           <a class="m-max" href={contacts.maxLink} aria-label="Написать в МАКС" target="_blank" rel="noopener"><img src="/assets/max.svg" alt="МАКС" /></a>
           <a class="m-tg" href={contacts.telegram} aria-label="Написать в Telegram" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M23.91 3.79L20.3 20.84c-.25 1.21-.98 1.5-2 .94l-5.5-4.07-2.66 2.57c-.3.3-.55.56-1.1.56l.4-5.62 10.24-9.25c.44-.39-.1-.61-.69-.22L6.35 13.4l-5.42-1.7c-1.18-.36-1.2-1.17.25-1.73L22.4 2.34c.98-.36 1.84.22 1.51 1.45z"/></svg></a>
@@ -22,7 +22,7 @@ const year = 2026;
       <div>
         <h4>Услуги</h4>
         <div class="links">
-          {services.slice(0, 6).map((s) => <a href={s.href}>{s.title}</a>)}
+          {services.map((s) => <a href={s.href}>{s.title}</a>)}
         </div>
       </div>
 

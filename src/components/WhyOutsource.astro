@@ -7,8 +7,8 @@ import { compare } from '../data/site';
   <div class="wrap sec">
     <div class="center">
       <div class="eyebrow">Выгода</div>
-      <h2 class="h2">Почему выгоднее аутсорс</h2>
-      <p class="lead">Опытный бухгалтер за стоимость меньше, чем оклад одного штатного сотрудника — и без кадровых хлопот.</p>
+      <h2 class="h2">Если вам нужно постоянное ведение</h2>
+      <p class="lead">Сравните расходы на штатного бухгалтера и обслуживание на аутсорсе.</p>
     </div>
 
     <div class="cmp">
@@ -42,6 +42,7 @@ import { compare } from '../data/site';
       </div>
     </div>
 
+    <p class="once">Нужна помощь один раз? <a href="#service-report">Выбрать разовую услугу →</a></p>
     <div class="stats">
       {compare.stats.map((s) => (
         <div class="stat card">
@@ -92,9 +93,11 @@ import { compare } from '../data/site';
   .ic-bad { background: var(--danger-bg); }
   .ic-good { background: var(--green-200); }
 
+  .once { text-align: center; margin: 24px auto; }
+  .once a { color: var(--green-d); font-weight: 650; }
   .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
   .stat { padding: 26px 28px; }
-  .num { font-size: 38px; font-weight: 800; color: var(--green); letter-spacing: -.02em; line-height: 1; margin-bottom: 10px; }
+  .num { font-size: clamp(26px, 3vw, 38px); font-weight: 800; color: var(--green); letter-spacing: -.02em; line-height: 1; margin-bottom: 10px; }
   .lbl { font-size: 15px; color: var(--muted); line-height: 1.5; }
 
   @media (max-width: 820px) { .cmp, .stats { grid-template-columns: 1fr; } }

@@ -1,0 +1,155 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Hero from '../components/Hero.astro';
+import Process from '../components/Process.astro';
+import Services from '../components/Services.astro';
+import ServiceCard from '../components/ServiceCard.astro';
+import DisclosureList from '../components/DisclosureList.astro';
+import Faq from '../components/Faq.astro';
+import Cta from '../components/Cta.astro';
+import { brand, contacts, services } from '../data/site';
+import { details } from '../data/servicePages';
+
+export function getStaticPaths() {
+  return services.map(service => ({
+    params: { service: service.href.slice(1, -1) },
+    props: { service },
+  }));
+}
+interface Props { service: typeof services[number] }
+const { service } = Astro.props;
+const page = details[service.icon];
+const guide = page.guide;
+const nextService = services.find(s => s.icon === guide.target)!;
+const related = page.related.map(key => services.find(s => s.icon === key)!);
+const items = [
+  { href: '/#uslugi', label: 'Все услуги' }, { href: '#sostav', label: 'Что входит' },
+  { href: '#situacii', label: 'Примеры' }, { href: '#faq', label: 'Вопросы' },
+  { href: '#zayavka', label: 'Связаться' },
+];
+---
+<Base ogImage={page.portrait === 'coffee' ? '/assets/hero-ip.webp' : undefined} title={page.title} description={page.description} service={service.title} questions={page.faq}>
+  <Header items={items} />
+  <main>
+    <Hero code={service.icon} service={{ ...page, price: service.price }} />
+    <nav class="crumbs" aria-label="Путь по сайту">
+      <div class="wrap">
+        <a href="/">Главная</a>
+        <span aria-hidden="true">/</span>
+        <a href="/#uslugi">Услуги</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{service.title}</span>
+      </div>
+    </nav>
+    <Process scope={{ title: page.scopeTitle, items: page.scope }} />
+    <section class="wrap sec cases" id="situacii">
+      <div class="center">
+        <div class="eyebrow">Примеры</div>
+        <h2 class="h2">{page.casesTitle}</h2>
+      </div>
+      <div class="examples">
+        <DisclosureList group="cases" items={page.cases.map(([q, a, price]) => ({ q, a, price }))} />
+        <ServiceCard service={service} checklist={page.prepare} />
+      </div>
+      <section id="sravnenie" class="guide" aria-labelledby="guide-title">
+        <h2 id="guide-title">{guide.heading}</h2>
+        <table aria-labelledby="guide-title">
+          <thead>
+            <tr>{guide.columns.map(label => <th scope="col">{label}</th>)}</tr>
+          </thead>
+          <tbody>
+            {guide.rows.map(([label, ...values]) => (
+              <tr>
+                <th scope="row">{label}</th>
+                {values.map((value, i) => (
+                  <td><span aria-hidden="true">{guide.columns[i+1]}</span>{value}</td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        {service.icon === 'restore' && <p>Уточню, какие месяцы требуют исправления, и согласую стоимость по периодам.</p>}
+        <a class="btn guide-action" href="#zayavka">Обсудить мой вариант</a>
+        <p>{guide.question} <a href={nextService.href}>{guide.link} <span aria-hidden="true">→</span></a></p>
+      </section>
+      <div class="bio">
+        <img src="/assets/about.jpg" width="116" height="116" loading="lazy" alt={brand.person} />
+        <div>
+          <h2>{brand.person}</h2>
+          <p>Принимаю в Оренбурге и работаю удалённо по России.</p>
+          <p>{contacts.address}</p>
+        </div>
+        <a href="/#obo-mne" class="btn btn-ghost">Обо мне <span aria-hidden="true">→</span></a>
+      </div>
+    </section>
+    <Faq questions={page.faq} />
+    <Cta title={page.invitation} sub={page.hint} service={service.title} code={service.icon} />
+    <Services related={related} />
+  </main>
+  <Footer />
+</Base>
+
+<style>
+  .crumbs { background: var(--bg-soft); color: var(--muted); font-size: 14px; }
+  .crumbs .wrap {
+    display: flex; align-items: baseline; gap: 10px;
+    padding-top: 20px; padding-bottom: 16px;
+  }
+  .crumbs a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .crumbs [aria-current] { font-weight: 600; color: var(--green-d); }
+  .crumbs + :global(#sostav > .wrap) { padding-top: 26px; }
+  .examples {
+    display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    align-items: start; gap: 40px; margin-top: 46px;
+  }
+  .guide {
+    margin-top: 40px; padding: 30px 34px; background: var(--bg-soft);
+    border: 1px solid var(--line); border-radius: var(--radius);
+  }
+  .guide h2 { font-size: clamp(22px, 2.4vw, 28px); line-height: 1.2; }
+  table { width: 100%; border-collapse: collapse; margin-top: 18px; font-size: 15px; }
+  th, td { text-align: left; vertical-align: top; padding: 14px 24px 14px 0; border-bottom: 1px solid var(--line-2); }
+  thead th { font-size: 14px; color: var(--muted); }
+  tbody th { width: 25%; }
+  td { color: var(--ink-2); }
+  td:last-child { width: 30%; padding-right: 0; }
+  td span { display: none; }
+  .guide p { margin: 20px 0 0; font-size: 15px; }
+  .guide-action { margin-top: 22px; text-align: center; padding: 13px 18px; background: var(--green-d); }
+  .guide p a { color: var(--green-d); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+  @media (max-width: 760px) {
+    .guide { padding: 22px 18px; margin-top: 24px; }
+    thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    table, tbody, tr, tbody th, td, td:last-child { display: block; width: 100%; }
+    tr { padding: 16px 0; border-bottom: 1px solid var(--line-2); }
+    tr:first-child { padding-top: 0; }
+    tbody th, td { padding: 0; border: 0; }
+    tbody th { font-size: 17px; }
+    td span { display: block; margin-top: 9px; font-size: 13px; font-weight: 600; color: var(--muted); }
+  }
+  .bio {
+    display: flex; align-items: center; gap: 26px;
+    margin-top: 46px; padding-top: 36px; border-top: 1px solid var(--line);
+  }
+  .bio img { border-radius: 50%; object-fit: cover; object-position: 50% 16%; }
+  .bio h2 { font-size: 22px; line-height: 1.25; margin-bottom: 8px; }
+  .bio p { margin: 0; color: var(--muted); }
+  .bio .btn { margin-left: auto; flex: none; }
+  main :global(#zayavka) { padding-top: 0; }
+  @media (max-width: 900px) {
+    .examples { grid-template-columns: 1fr; gap: 20px; }
+    .bio { gap: 16px; }
+  }
+  @media (max-width: 760px) {
+    .crumbs { font-size: 13px; }
+    .crumbs .wrap { gap: 6px; padding-top: 14px; padding-bottom: 10px; }
+    .crumbs + :global(#sostav > .wrap) { padding-top: 20px; }
+    .bio { display: grid; grid-template-columns: 70px 1fr; align-items: start; }
+    .bio img { width: 70px; height: 70px; }
+    .bio h2 { font-size: 18px; }
+    .bio p { font-size: 14px; }
+    .bio .btn { grid-column: 2; margin: 0; justify-self: start; padding: 9px 14px; }
+  }
+</style>

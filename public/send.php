@@ -34,20 +34,36 @@ if (!empty($_POST['website'])) {
 
 // Убираем переносы строк и служебные последовательности (защита от header-injection).
 function clean_line($v) {
-    $v = (string) $v;
+    if (!is_string($v)) return '';
     $v = str_replace(["\r", "\n", "%0a", "%0d", "\0"], ' ', $v);
     return trim($v);
 }
 
 $name    = clean_line($_POST['name'] ?? '');
 $contact = clean_line($_POST['phone'] ?? '');
+$channel = clean_line($_POST['channel'] ?? '');
+$channels = ['call' => 'Звонок', 'telegram' => 'Telegram', 'max' => 'MAX'];
 $task    = trim((string) ($_POST['task'] ?? ''));
 $task    = mb_substr($task, 0, 1000, 'UTF-8');
 
 // Серверная валидация (клиентскую дублируем — на бэкенде нельзя доверять фронту).
 $errors = [];
-if (mb_strlen($name, 'UTF-8') < 2)    $errors['name']  = 'Введите имя';
-if (mb_strlen($contact, 'UTF-8') < 3) $errors['phone'] = 'Укажите телефон или мессенджер';
+if (!preg_match('/^[А-Яа-яЁёA-Za-z][А-Яа-яЁёA-Za-z\s.\-]{1,59}$/uD', $name)) {
+    $errors['name'] = 'Введите имя (только буквы)';
+}
+$valid = [
+    'call' => preg_match('/^\+?[\d ()-]+$/D', $contact)
+        && preg_match('/^(?:[78]\d{10}|[1-69]\d{9})$/D', preg_replace('/\D/', '', $contact)),
+    'telegram' => preg_match('~^(?:@[a-z][a-z0-9_]{4,31}|(?:https?://)?t\.me/[a-z][a-z0-9_]{4,31}/?)$~iD', $contact),
+    'max' => preg_match('~^(?:https?://)?max\.ru/u/[a-z0-9_-]{5,140}/?$~iD', $contact),
+];
+// Старая открытая вкладка может прислать форму без переключателя.
+if ($channel === '') {
+    $channel = array_search(true, $valid) ?: '';
+}
+if (empty($valid[$channel]) || strlen($contact) > 160) {
+    $errors['phone'] = 'Проверьте номер или адрес для выбранного способа связи';
+}
 if ($errors) {
     http_response_code(422);
     echo json_encode(['ok' => false, 'errors' => $errors], JSON_UNESCAPED_UNICODE);
@@ -58,6 +74,7 @@ $ip = $_SERVER['REMOTE_ADDR'] ?? '';
 
 $body  = "Новая заявка с сайта\n\n";
 $body .= "Имя:      {$name}\n";
+$body .= "Связь:    {$channels[$channel]}\n";
 $body .= "Контакт:  {$contact}\n";
 $body .= "Задача:   " . ($task !== '' ? $task : '—') . "\n\n";
 $body .= "IP:       {$ip}\n";

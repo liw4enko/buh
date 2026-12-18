@@ -1,13 +1,14 @@
 ---
 import { contacts } from '../data/site';
+const { labelled = false } = Astro.props;
 ---
-<a class="msgr-btn msgr-max" href={contacts.maxLink} target="_blank" rel="noopener" aria-label="Написать в МАКС">
-  <img src="/assets/max.svg" alt="МАКС" />
+<a class:list={["msgr-btn", "msgr-max", { labelled }]} href={contacts.maxLink} target="_blank" rel="noopener" aria-label="Написать в МАКС">
+  <img src="/assets/max.svg" alt="МАКС" />{labelled && <span>MAX</span>}
 </a>
-<a class="msgr-btn msgr-tg" href={contacts.telegram} target="_blank" rel="noopener" aria-label="Написать в Telegram">
+<a class:list={["msgr-btn", "msgr-tg", { labelled }]} href={contacts.telegram} target="_blank" rel="noopener" aria-label="Написать в Telegram">
   <svg class="tgicon" viewBox="0 0 24 24" fill="#fff" aria-hidden="true">
     <path d="M23.91 3.79L20.3 20.84c-.25 1.21-.98 1.5-2 .94l-5.5-4.07-2.66 2.57c-.3.3-.55.56-1.1.56l.4-5.62 10.24-9.25c.44-.39-.1-.61-.69-.22L6.35 13.4l-5.42-1.7c-1.18-.36-1.2-1.17.25-1.73L22.4 2.34c.98-.36 1.84.22 1.51 1.45z"/>
-  </svg>
+  </svg>{labelled && <span>Telegram</span>}
 </a>
 
 <style>
@@ -29,4 +30,8 @@ import { contacts } from '../data/site';
     .msgr-btn { width: 36px; height: 36px; font-size: 11px; }
     .tgicon { width: 18px; height: 18px; }
   }
+  .msgr-btn.labelled { display: inline-flex; gap: 7px; background: rgba(255,255,255,.64); padding: 6px 12px 6px 7px; color: var(--ink); border: 1px solid var(--line-2); width: auto; height: auto; letter-spacing: normal; font-size: 14px; font-weight: 600; }
+  .labelled img, .labelled .tgicon { width: 29px; height: 29px; border-radius: 9px; }
+  .labelled .tgicon { background: #229ed9; padding: 6px; }
+  .labelled:hover { background: white; }
 </style>

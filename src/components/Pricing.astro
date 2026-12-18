@@ -1,14 +1,14 @@
 ---
 import Icon from './Icon.astro';
 import ContactFlip from './ContactFlip.astro';
-import { pricingCards, pricingExtra } from '../data/site';
+import { pricingCards, pricingExtra, serviceUrl } from '../data/site';
 ---
 <section class="sec" id="ceny">
   <div class="wrap">
     <div class="center">
       <div class="eyebrow">Цены</div>
       <h2 class="h2">Стоимость обслуживания</h2>
-      <p class="lead">Честные тарифы без «звоните — узнаете». Финальная цена — по вашему документообороту.</p>
+      <p class="lead">Выберите вариант для своего бизнеса. Точная цена зависит от числа операций, документов и сотрудников.</p>
     </div>
 
     <div class="cards">
@@ -22,7 +22,11 @@ import { pricingCards, pricingExtra } from '../data/site';
               <li><span class="tick"><Icon name="check" size={12} stroke="#2f7a5e" width={2.2} /></span>{f}</li>
             ))}
           </ul>
-          <ContactFlip featured={c.featured} />
+          <div class="plan-actions">
+            <a class="btn" href="#zayavka" data-plan={c.code} aria-label={'Запросить расчёт тарифа «' + c.name + '»'}>Запросить расчёт</a>
+            <a class="more" href={serviceUrl(c.icon) + '#sostav'} aria-label={'Что входит в тариф «' + c.name + '»'}>Что входит <span aria-hidden="true">→</span></a>
+          </div>
+          <ContactFlip />
         </div>
       ))}
     </div>
@@ -31,18 +35,22 @@ import { pricingCards, pricingExtra } from '../data/site';
       <div class="extra-title">Разовые услуги и прочие тарифы</div>
       <div class="extra-grid">
         {pricingExtra.map((e) => (
-          <div class="e-row"><span>{e.name}</span><b>{e.price}</b></div>
+          <a class="e-row" href={e.icon === 'consult' ? '#zayavka' : serviceUrl(e.icon)}
+              data-plan={e.icon === 'consult' ? e.icon : undefined}>
+              <span>{e.name}{e.note && <small>{e.note}</small>}</span>
+              <b>{e.price} <span aria-hidden="true">→</span></b>
+            </a>
         ))}
       </div>
     </div>
 
-    <p class="note">Не знаете, какой тариф ваш? Свяжитесь — бесплатно разберу учёт и назову точную цену.</p>
+    <p class="note"><a href="#zayavka">Оценю стоимость работы бесплатно</a>. Разовая консультация по вашему вопросу — от 1 000 ₽.</p>
   </div>
 </section>
 
 <style>
-  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; align-items: start; margin-top: 46px; }
-  .plan { border: 1px solid var(--line); border-radius: var(--radius); padding: 34px; background: #fff; position: relative; }
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; align-items: stretch; margin-top: 46px; }
+  .plan { display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--line); border-radius: var(--radius); padding: 34px; background: #fff; position: relative; }
   .plan-hot { border-color: var(--green); background: var(--green-100); }
   .badge { position: absolute; top: -13px; left: 34px; background: var(--green); color: #fff; font-size: 12px; font-weight: 600; padding: 6px 13px; border-radius: 999px; }
   .p-name { font-size: 16px; color: var(--muted); font-weight: 600; }
@@ -52,13 +60,27 @@ import { pricingCards, pricingExtra } from '../data/site';
   .p-list li { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; color: var(--ink); }
   .tick { flex: none; width: 20px; height: 20px; border-radius: 50%; background: var(--green-200); display: flex; align-items: center; justify-content: center; margin-top: 1px; }
 
+  .plan-actions { display: flex; flex-direction: column; align-items: center; gap: 11px; margin-top: auto; margin-bottom: 18px; }
+  .plan-actions .btn { width: 100%; padding: 13px 8px; background: var(--green-d); }
+  .plan-actions .btn:hover { background: #246448; }
+  .more, .note a { color: var(--green-d); font-weight: 650; text-decoration: underline; text-underline-offset: 4px; }
+  .more { font-size: 15px; }
+  .e-row small { display: block; }
+  .e-row:hover, .e-row:hover b { color: var(--green-d); text-decoration: underline; text-underline-offset: 4px; }
   .extra { margin-top: 30px; border: 1px solid var(--line); border-radius: var(--radius); padding: 28px 32px; background: var(--bg-soft); }
   .extra-title { font-size: 14px; font-weight: 700; color: var(--ink); letter-spacing: .04em; text-transform: uppercase; margin-bottom: 16px; }
   .extra-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 40px; }
   .e-row { display: flex; justify-content: space-between; gap: 16px; padding: 9px 0; border-bottom: 1px dashed var(--line-2); font-size: 15px; color: var(--muted); }
-  .e-row b { color: var(--ink); white-space: nowrap; }
+  .e-row b { color: var(--ink); text-align: right; text-wrap: balance; }
 
   .note { text-align: center; color: var(--muted); font-size: 14px; margin-top: 22px; }
 
   @media (max-width: 900px) { .cards { grid-template-columns: 1fr; } .extra-grid { grid-template-columns: 1fr; } }
+  @media (min-width: 901px) and (max-width: 1150px) { .plan { padding: 26px 20px; } .p-price { font-size: 34px; } }
+  @media (max-width: 540px) {
+    .extra, .plan { padding: 24px 18px; }
+    .e-row { flex-direction: column; gap: 3px; }
+    .e-row b { text-align: left; color: var(--green-d); }
+    .p-price { font-size: 34px; }
+  }
 </style>

@@ -1,38 +1,21 @@
 ---
-import Icon from './Icon.astro';
+import ServiceCard from './ServiceCard.astro';
 import { services } from '../data/site';
 
-// Мягкие акценты по категориям: [акцент (рамка), заливка карточки, тёмный тон (иконка/цена)]
-const accents = [
-  ['#3f9d78', '#ecf6f0', '#2c7357'], // ИП — зелёный
-  ['#4f86d6', '#eaf1fb', '#2c62b0'], // ООО — синий
-  ['#c98a2e', '#faf1e0', '#976413'], // маркетплейсы — тёплый янтарь
-  ['#2fa79a', '#e6f4f1', '#1c7a70'], // отчётность — бирюза
-  ['#3f9bc0', '#e8f3f9', '#2a749b'], // нулёвка — голубой
-  ['#7c6fd6', '#efecfb', '#5647b3'], // восстановление — фиолетовый
-  ['#d06a83', '#fbeaef', '#b0435f'], // зарплата/кадры — розовый
-  ['#6570cc', '#eceefb', '#414db0'], // регистрация — индиго
-  ['#4a9d6e', '#eaf4ee', '#34784f'], // 3-НДФЛ — зелёный
-];
+interface Props { related?: typeof services }
+const { related } = Astro.props;
 ---
-<!-- Секция «Все услуги по отдельности» — карточки на воздушном фоне -->
-<section class="allsvc-band" id="uslugi">
+<section class="allsvc-band" id={related ? 'drugie-uslugi' : 'uslugi'}>
   <span class="deco" aria-hidden="true"></span>
   <div class="wrap sec">
-    <div class="allsvc-h">Все услуги по отдельности</div>
-    <div class="grid">
-      {services.map((s, i) => {
-        const [acc, tint, ink] = accents[i % accents.length];
-        return (
-          <a class="card svc" href={s.href} style={`--acc:${acc};--tint:${tint};--accd:${ink}`}>
-            <span class="ci"><Icon name={s.icon} size={24} stroke={ink} width={1.85} /></span>
-            <h3>{s.title}</h3>
-            <p>{s.desc}</p>
-            <div class="price">{s.price}</div>
-            <span class="arrow">→</span>
-          </a>
-        );
-      })}
+    <h2 class="allsvc-h">{related ? 'Другие услуги' : 'Все услуги по отдельности'}</h2>
+    {!related && <nav class="shortcuts" aria-label="Выбрать задачу">
+      <a href="#service-ip">Вести учёт</a>
+      <a href="#service-report">Решить задачу бизнеса</a>
+      <a href="#service-ndfl">Подать 3-НДФЛ</a>
+    </nav>}
+    <div class:list={['grid', { related: !!related }]}>
+      {(related ?? services).map(service => <ServiceCard service={service} />)}
     </div>
   </div>
 </section>
@@ -62,28 +45,12 @@ const accents = [
 
   .allsvc-band > .wrap { position: relative; z-index: 1; }
   .allsvc-h { font-size: 15px; font-weight: 700; color: var(--ink); letter-spacing: .04em; text-transform: uppercase; margin-bottom: 28px; }
+  .shortcuts { display: flex; flex-wrap: wrap; gap: 8px; margin: -8px 0 24px; }
+  .shortcuts a { background: rgba(255,255,255,.76); border: 1px solid #d6e0ec; border-radius: 20px; padding: 9px 15px; font-size: 14px; font-weight: 600; }
+  .shortcuts a:hover { color: var(--green-d); border-color: var(--green); }
   .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
-  /* карточка: мягкая цветная заливка + тонкая цветная рамка в тон */
-  .svc {
-    padding: 26px; position: relative; border-radius: 18px;
-    background: var(--tint);
-    border: 1px solid color-mix(in srgb, var(--acc) 22%, transparent);
-    box-shadow: 0 1px 2px rgba(20,40,80,.04);
-    transition: transform .18s, box-shadow .18s;
-  }
-  .svc:hover { transform: translateY(-3px); box-shadow: 0 14px 30px color-mix(in srgb, var(--acc) 22%, transparent); }
-  /* органичная «блоб»-форма, заливка в тон акценту */
-  .ci {
-    width: 54px; height: 54px; border-radius: 42% 58% 63% 37% / 45% 44% 56% 55%;
-    background: color-mix(in srgb, var(--acc) 26%, #fff);
-    display: flex; align-items: center; justify-content: center; margin-bottom: 16px;
-  }
-  .svc h3 { font-size: 18px; font-weight: 700; margin-bottom: 8px; color: var(--ink); }
-  .svc p { font-size: 14.5px; color: var(--muted); margin: 0 0 16px; }
-  .price { font-weight: 700; color: var(--accd); font-size: 15px; }
-  .arrow { position: absolute; right: 24px; top: 26px; color: var(--accd); opacity: 0; transition: opacity .18s, right .18s; }
-  .svc:hover .arrow { opacity: 1; right: 20px; }
-
   @media (max-width: 1100px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 901px) { .grid.related { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 900px) { .grid.related { grid-template-columns: 1fr; } }
   @media (max-width: 540px) { .grid { grid-template-columns: 1fr; } }
 </style>

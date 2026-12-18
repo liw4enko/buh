@@ -1,0 +1,74 @@
+---
+import Icon from './Icon.astro';
+import type { services } from '../data/site';
+
+interface Props {
+  service: typeof services[number];
+  checklist?: string[];
+}
+const { service, checklist } = Astro.props;
+const Tag = checklist ? 'aside' : 'a';
+
+// Мягкие акценты по категориям: [акцент (рамка), заливка карточки, тёмный тон (иконка/цена)]
+const accents: Record<string, [string, string, string]> = {
+  ip: ['#3f9d78', '#ecf6f0', '#2c7357'], // ИП — зелёный
+  ooo: ['#4f86d6', '#eaf1fb', '#2c62b0'], // ООО — синий
+  mp: ['#c98a2e', '#faf1e0', '#976413'], // маркетплейсы — тёплый янтарь
+  report: ['#2fa79a', '#e6f4f1', '#1c7a70'], // отчётность — бирюза
+  zero: ['#3f9bc0', '#e8f3f9', '#2a749b'], // нулёвка — голубой
+  restore: ['#7c6fd6', '#efecfb', '#5647b3'], // восстановление — фиолетовый
+  salary: ['#d06a83', '#fbeaef', '#b0435f'], // зарплата/кадры — розовый
+  register: ['#6570cc', '#eceefb', '#414db0'], // регистрация — индиго
+  ndfl: ['#4a9d6e', '#eaf4ee', '#34784f'], // 3-НДФЛ — зелёный
+};
+const [acc, tint, ink] = accents[service.icon];
+---
+<Tag class="card svc" id={checklist ? undefined : `service-${service.icon}`} data-service-code={service.icon} href={checklist ? undefined : service.href} style={`--acc:${acc};--tint:${tint};--accd:${ink}`}>
+  <span class="ci"><Icon name={service.icon} size={24} stroke={ink} width={1.85} /></span>
+  {checklist ? (
+    <>
+      <h3>Что сообщить при обращении</h3>
+      <ul>
+        {checklist.map(item => (
+          <li><Icon name="check" size={20} stroke={ink} width={2.2} />{item}</li>
+        ))}
+      </ul>
+      <a class="price" href="#zayavka">Оставить заявку <span aria-hidden="true">→</span></a>
+    </>
+  ) : (
+    <>
+      <h3>{service.title}</h3>
+      <p>{service.desc}</p>
+      <div class="price">{service.price}{service.unit && ' ' + service.unit}</div>
+      <span class="arrow">→</span>
+    </>
+  )}
+</Tag>
+
+<style>
+  /* карточка: мягкая цветная заливка + тонкая цветная рамка в тон */
+  .svc {
+    padding: 26px; position: relative; border-radius: 18px;
+    background: var(--tint);
+    border: 1px solid color-mix(in srgb, var(--acc) 22%, transparent);
+    box-shadow: 0 1px 2px rgba(20,40,80,.04);
+    transition: transform .18s, box-shadow .18s;
+  }
+  a.svc:hover { transform: translateY(-3px); box-shadow: 0 14px 30px color-mix(in srgb, var(--acc) 22%, transparent); }
+  /* органичная «блоб»-форма, заливка в тон акценту */
+  .ci {
+    width: 54px; height: 54px; border-radius: 42% 58% 63% 37% / 45% 44% 56% 55%;
+    background: color-mix(in srgb, var(--acc) 26%, #fff);
+    display: flex; align-items: center; justify-content: center; margin-bottom: 16px;
+  }
+  .svc h3 { font-size: 18px; font-weight: 700; margin-bottom: 8px; color: var(--ink); }
+  .svc p { font-size: 14.5px; color: var(--muted); margin: 0 0 16px; }
+  .price { font-weight: 700; color: var(--accd); font-size: 15px; }
+  .arrow { position: absolute; right: 24px; top: 26px; color: var(--accd); opacity: 0; transition: opacity .18s, right .18s; }
+  a.svc:hover .arrow { opacity: 1; right: 20px; }
+
+  ul { list-style: none; padding: 0; margin: 16px 0 20px; }
+  li { display: flex; align-items: flex-start; gap: 10px; margin: 10px 0; font-size: 15px; }
+  li :global(svg) { flex: none; margin-top: 2px; }
+  a.price:hover { text-decoration: underline; text-underline-offset: 3px; }
+</style>

@@ -2,12 +2,17 @@
 import '../styles/global.css';
 import { analytics, brand, contacts, legal, seo, services, faq } from '../data/site';
 
-interface Props { title?: string; description?: string; noindex?: boolean; ogImage?: string; }
-const { title = seo.title, description = seo.description, noindex = false, ogImage } = Astro.props;
+interface Props {
+  title?: string; description?: string; noindex?: boolean; ogImage?: string;
+  service?: string;
+  questions?: typeof faq;
+}
+const { title = seo.title, description = seo.description, noindex = false, ogImage, service,
+  questions = Astro.url.pathname === '/' ? faq : [] } = Astro.props;
 
-const site = Astro.site ?? new URL('https://buhgalter-orenburg.ru');
+const site = Astro.site ?? new URL('https://milabuh.ru');
 const canonical = new URL(Astro.url.pathname, site).href;
-const imageUrl = new URL(ogImage ?? '/assets/og.jpg', site).href;
+const imageUrl = new URL(ogImage ?? '/assets/hero.jpg', site).href;
 const photoUrl = new URL('/assets/about.jpg', site).href;
 const businessId = `${site.origin}/#business`;
 const personId = `${site.origin}/#person`;
@@ -28,7 +33,7 @@ const schema = {
       name: brand.name,
       alternateName: [`${brand.name} ${brand.city}`],
       legalName: legal.operatorShort,
-      description,
+      description: seo.description,
       url: `${site.origin}/`,
       image: imageUrl,
       logo: `${site.origin}/favicon.svg`,
@@ -54,10 +59,10 @@ const schema = {
         opens: '09:00', closes: '18:00',
       }],
       founder: { '@id': personId },
-      makesOffer: services.map((s) => ({
-        '@type': 'Offer',
-        itemOffered: { '@type': 'Service', name: s.title, description: s.desc },
-      })),
+      ...(Astro.url.pathname === '/' && { makesOffer: services.map((s) => ({
+        '@type': 'Offer', url: new URL(s.href, site).href,
+        itemOffered: { '@type': 'Service', '@id': new URL(s.href + '#service', site).href, name: s.title },
+      })) }),
       ...(sameAs.length ? { sameAs } : {}),
     },
     {
@@ -78,15 +83,27 @@ const schema = {
       inLanguage: 'ru-RU',
       publisher: { '@id': businessId },
     },
-    {
+    ...service ? [{
+      '@type': 'Service', '@id': canonical + '#service',
+      name: service, url: canonical, description, provider: { '@id': businessId },
+      areaServed: ['Оренбург', 'Оренбургская область', 'Россия'],
+    }, {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Главная', item: site.origin + '/' },
+        { '@type': 'ListItem', position: 2, name: 'Услуги', item: site.origin + '/#uslugi' },
+        { '@type': 'ListItem', position: 3, name: service, item: canonical },
+      ],
+    }] : [],
+    ...questions.length ? [{
       '@type': 'FAQPage',
       '@id': `${canonical}#faq`,
-      mainEntity: faq.map((f) => ({
+      mainEntity: questions.map((f) => ({
         '@type': 'Question',
         name: f.q,
         acceptedAnswer: { '@type': 'Answer', text: stripHtml(f.a) },
       })),
-    },
+    }] : [],
   ],
 };
 
@@ -111,16 +128,39 @@ const ymCode = `(function(){
   /* Хелпер целей: безопасен, если Метрика не загрузилась (блокировщик, офлайн). */
   window.ymGoal = function(name, params){ try { window.ym && ym(${YM},'reachGoal',name,params); } catch(e){} };
 
+  var serviceCodes = ${JSON.stringify(Object.fromEntries(services.map(s => [s.href, s.icon])))};
+  document.addEventListener('DOMContentLoaded', function(){
+    var form = document.getElementById('leadForm');
+    if (!form) return;
+    var service = form.dataset.code;
+    if (service !== 'home') window.ymGoal('service_open', {service:service});
+    if (!('IntersectionObserver' in window)) return;
+    var observer = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        if (!entry.isIntersecting || entry.intersectionRatio < 0.1) return;
+        observer.unobserve(entry.target);
+        window.ymGoal(entry.target === form ? 'form_view' : 'catalog_view', {service:service});
+      });
+    }, {threshold:0.1});
+    observer.observe(form);
+    var catalog = document.getElementById('uslugi');
+    if (catalog) observer.observe(catalog);
+  });
   /* Одна делегированная обработка на весь сайт: телефон, мессенджеры, почта.
      Ловим на фазе capture — до того, как клик уведёт пользователя со страницы. */
   document.addEventListener('click', function(e){
     var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
     if (!a) return;
     var h = a.getAttribute('href') || '';
-    if (h.indexOf('tel:') === 0) window.ymGoal('${analytics.goals.call}');
-    else if (h.indexOf('mailto:') === 0) window.ymGoal('${analytics.goals.email}');
-    else if (/t\\.me\\//i.test(h)) window.ymGoal('${analytics.goals.telegram}');
-    else if (/max\\.ru\\//i.test(h)) window.ymGoal('${analytics.goals.max}');
+    var source = a.closest('footer') ? 'footer' : a.closest('header') ? 'header' :
+      a.closest('section')?.id || (a.closest('.hero') ? 'hero' : 'page');
+    var context = {source:source, service:document.getElementById('leadForm')?.dataset.code || 'other'};
+    if (h.indexOf('tel:') === 0) window.ymGoal('${analytics.goals.call}', context);
+    else if (h.indexOf('mailto:') === 0) window.ymGoal('${analytics.goals.email}', context);
+    else if (h.startsWith('https://t.me/')) window.ymGoal('${analytics.goals.telegram}', context);
+    else if (h.startsWith('https://max.ru/')) window.ymGoal('${analytics.goals.max}', context);
+    else if (a.pathname in serviceCodes && a.origin === location.origin && a.pathname !== location.pathname)
+      window.ymGoal('service_click', {source:source, service:serviceCodes[a.pathname]});
   }, true);
 })();`;
 const ymEnabled = import.meta.env.PROD && !!YM;
@@ -153,9 +193,9 @@ const ymEnabled = import.meta.env.PROD && !!YM;
   <meta property="og:url" content={canonical} />
   <meta property="og:site_name" content={brand.name} />
   <meta property="og:image" content={imageUrl} />
-  <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content={`${brand.name} — ${brand.role}`} />
+  <meta property="og:image:width" content={ogImage ? undefined : "1800"} />
+  <meta property="og:image:height" content={ogImage ? undefined : "1012"} />
+  <meta property="og:image:alt" content={`${brand.person} — ${brand.role}`} />
 
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image" />
