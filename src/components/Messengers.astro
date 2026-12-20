@@ -2,8 +2,8 @@
 import { contacts } from '../data/site';
 const { labelled = false } = Astro.props;
 ---
-<a class:list={["msgr-btn", "msgr-max", { labelled }]} href={contacts.maxLink} target="_blank" rel="noopener" aria-label="Написать в МАКС">
-  <img src="/assets/max.svg" alt="МАКС" />{labelled && <span>MAX</span>}
+<a class:list={["msgr-btn", "msgr-max", { labelled }]} href={contacts.maxLink} target="_blank" rel="noopener" aria-label="Написать в MAX">
+  <img src="/assets/max.svg" alt="" width="40" height="40" />{labelled && <span>MAX</span>}
 </a>
 <a class:list={["msgr-btn", "msgr-tg", { labelled }]} href={contacts.telegram} target="_blank" rel="noopener" aria-label="Написать в Telegram">
   <svg class="tgicon" viewBox="0 0 24 24" fill="#fff" aria-hidden="true">

@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import cyrillic from '@fontsource-variable/onest/files/onest-cyrillic-wght-normal.woff2?url';
 import { analytics, brand, contacts, legal, seo, services, faq } from '../data/site';
 
 interface Props {
@@ -11,7 +12,8 @@ const { title = seo.title, description = seo.description, noindex = false, ogIma
   questions = Astro.url.pathname === '/' ? faq : [] } = Astro.props;
 
 const site = Astro.site ?? new URL('https://milabuh.ru');
-const canonical = new URL(Astro.url.pathname, site).href;
+const isError = Astro.url.pathname === '/404/' || Astro.url.pathname === '/404.html';
+const canonical = new URL(isError ? '/404.html' : Astro.url.pathname, site).href;
 const imageUrl = new URL(ogImage ?? '/assets/hero.jpg', site).href;
 const photoUrl = new URL('/assets/about.jpg', site).href;
 const businessId = `${site.origin}/#business`;
@@ -44,6 +46,7 @@ const schema = {
       address: {
         '@type': 'PostalAddress',
         streetAddress: contacts.address,
+        postalCode: contacts.postalCode,
         addressLocality: brand.city,
         addressRegion: 'Оренбургская область',
         addressCountry: 'RU',
@@ -117,16 +120,35 @@ const ymHostRe = analytics.host.replace(/\./g, '\\.');
 const ymCode = `(function(){
   if (!/(^|\\.)${ymHostRe}$/i.test(location.hostname)) return;
 
-  (function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
-  m[i].l=1*new Date();
-  for (var j=0;j<document.scripts.length;j++){if(document.scripts[j].src===r){return;}}
-  k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})
-  (window,document,'script','https://mc.yandex.ru/metrika/tag.js?id=${YM}','ym');
+  // Сразу фиксируем URL, источник и ранние события в штатной очереди Метрики.
+  var ym = window.ym = window.ym || function(){ (ym.a = ym.a || []).push(arguments); };
+  ym.l = ym.l || Date.now();
+  var started = false;
+  var events = ['pointerdown','keydown','scroll','pagehide'];
+  function loadCounter(){
+    if (started) return;
+    started = true;
+    events.forEach(function(ev){ window.removeEventListener(ev, loadCounter, true); });
+    var src = 'https://mc.yandex.ru/metrika/tag.js?id=${YM}';
+    if (document.querySelector('script[src="' + src + '"]')) return;
+    var tag = document.createElement('script');
+    tag.async = true;
+    tag.src = src;
+    document.head.appendChild(tag);
+  }
+  events.forEach(function(ev){
+    window.addEventListener(ev, loadCounter, {capture:true, passive:true});
+  });
+  window.addEventListener('load', function(){
+    if ('requestIdleCallback' in window) window.requestIdleCallback(loadCounter, {timeout:1000});
+    else setTimeout(loadCounter, 0);
+  }, {once:true});
+  setTimeout(loadCounter, 2500);
 
   ym(${YM},'init',{ssr:true,webvisor:true,clickmap:true,accurateTrackBounce:true,trackLinks:true,referrer:document.referrer,url:location.href});
 
   /* Хелпер целей: безопасен, если Метрика не загрузилась (блокировщик, офлайн). */
-  window.ymGoal = function(name, params){ try { window.ym && ym(${YM},'reachGoal',name,params); } catch(e){} };
+  window.ymGoal = function(name, params){ try { window.ym && window.ym(${YM},'reachGoal',name,params); } catch(e){} };
 
   var serviceCodes = ${JSON.stringify(Object.fromEntries(services.map(s => [s.href, s.icon])))};
   document.addEventListener('DOMContentLoaded', function(){
@@ -172,7 +194,7 @@ const ymEnabled = import.meta.env.PROD && !!YM;
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{title}</title>
   <meta name="description" content={description} />
-  <link rel="canonical" href={canonical} />
+  {!isError && <link rel="canonical" href={canonical} />}
   {noindex
     ? <meta name="robots" content="noindex, nofollow" />
     : <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />}
@@ -205,16 +227,19 @@ const ymEnabled = import.meta.env.PROD && !!YM;
 
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  {Astro.url.pathname === '/' && <>
+    <meta name="yandex-verification" content="7f7789f35e736310" />
+    <meta name="google-site-verification" content="ps1mWyhZW6_Y6UFRmbegjskXQCIkKLriG8URfPO96rk" />
+  </>}
+  {!noindex && <link rel="preload" as="image" href={ogImage ?? '/assets/hero.jpg'} fetchpriority="high" />}
+  <link rel="preload" as="font" type="font/woff2" href={cyrillic} crossorigin="anonymous" />
 
-  <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+  {!isError && <script type="application/ld+json" set:html={JSON.stringify(schema)} />}
 </head>
 <body>
   {ymEnabled && <script is:inline set:html={ymCode} />}
   {ymEnabled && (
-    <noscript><div><img src={`https://mc.yandex.ru/watch/${YM}`} style="position:absolute; left:-9999px;" alt="" /></div></noscript>
+    <noscript><div><img src={`https://mc.yandex.ru/watch/${YM}`} width="1" height="1" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
   )}
   <slot />
 </body>

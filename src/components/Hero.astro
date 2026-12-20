@@ -236,4 +236,13 @@ const condition = service?.condition.replace(/\d[\d ]* ₽\/мес/g,
     .cta .btn { padding: 10px; }
     .hero[data-portrait="coffee"] .hero-photo { background-size: auto, auto 96%; }
   }
+  @media (min-width: 761px) and (max-width: 1024px) and (max-height: 900px) {
+    .hero-photo { height: clamp(330px, 55svh, 480px); background-size: auto, auto, cover; background-position: center, center, 84% 0; }
+    .hero[data-portrait="coffee"] .hero-photo { background-size: auto, auto, cover; background-position: center, center, 82% 12px; }
+    .content { margin-top: -38px; }
+    .card { padding: 20px 24px; }
+    h1 { font-size: clamp(28px, 3.25vw, 33px); margin-bottom: 12px; }
+    .sub { font-size: 17px; margin-bottom: 14px; }
+    .rate { margin-bottom: 14px; }
+  }
 </style>

@@ -21,10 +21,10 @@ const { items, group } = Astro.props;
   details[open] { box-shadow: var(--shadow-s); }
   summary { padding: 20px 26px; font-size: 17px; font-weight: 700; color: var(--ink); cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
   summary::-webkit-details-marker { display: none; }
-  summary::after { content: "+"; font-size: 26px; font-weight: 400; color: var(--green); line-height: 1; flex: none; }
+  summary::after { content: "+"; font-size: 26px; font-weight: 400; color: var(--green-d); line-height: 1; flex: none; }
   details[open] summary::after { content: "–"; }
   details p { margin: 0; padding: 0 26px 22px; font-size: 16px; line-height: 1.6; color: var(--muted); }
   details p a { color: var(--green-d); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
-  details p a:hover { color: var(--green); }
+  details p a:hover { color: var(--green-d); }
   strong { display: block; margin: 0 26px 10px; color: var(--green-d); }
 </style>

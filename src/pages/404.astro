@@ -1,0 +1,29 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { brand, nav } from '../data/site';
+const items = nav.map(item => ({ ...item, href: '/' + item.href }));
+---
+<Base title={`Страница не найдена — ${brand.name}`} description="Перейдите на главную или выберите бухгалтерскую услугу." noindex>
+  <Header items={items} />
+  <main class="wrap">
+    <section class="card">
+      <p class="eyebrow">Ошибка 404</p>
+      <h1>Страница не найдена</h1>
+      <p>Возможно, адрес изменился или в ссылке есть опечатка.</p>
+      <div class="actions">
+        <a class="btn" href="/#uslugi">Выбрать услугу</a>
+        <a class="btn btn-ghost" href="/">На главную</a>
+      </div>
+    </section>
+  </main>
+  <Footer />
+</Base>
+<style>
+  main { padding-block: calc(var(--hdr-h) + 36px) 60px; }
+  section { padding: clamp(22px, 6vw, 80px); background: var(--green-100); }
+  h1 { font-size: clamp(32px, 5vw, 56px); line-height: 1.1; }
+  p:not(.eyebrow) { color: var(--muted); font-size: 18px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+</style>

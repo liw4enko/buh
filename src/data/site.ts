@@ -27,6 +27,7 @@ export const contacts = {
   email: 'info@milabuh.ru',
   // __PLACEHOLDER__ — точный адрес (нужен для Яндекс Бизнеса и schema.org)
   address: 'г. Оренбург, ул. Туркестанская, 5, офис 707Б',
+  postalCode: '460024',
   hours: 'Пн–Пт, 9:00–18:00',
   // WhatsApp не используем — мессенджеры только Telegram и МАКС.
   // Telegram по номеру. Если появится @username — заменить на https://t.me/username
