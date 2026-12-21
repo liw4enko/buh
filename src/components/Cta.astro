@@ -46,6 +46,9 @@ const { title = cta.title, sub = cta.sub, service = '', code = 'home' } = Astro.
         </div>
         <!-- honeypot от ботов: реальные люди это поле не видят и не заполняют -->
         <input type="text" name="website" id="lfHp" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+        <input type="text" name="company_url" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+        <input type="hidden" name="form" value={code} />
+        <noscript>Для отправки включите JavaScript и cookie или позвоните Миле по номеру рядом с формой.</noscript>
         <button type="submit" class="btn" id="lfSubmit">Отправить заявку</button>
         <span class="err form-err" id="lfFormErr" role="alert"></span>
         <span class="priv">Нажимая, вы соглашаетесь на <a href="/politika-konfidencialnosti/" target="_blank" rel="noopener">обработку персональных данных</a></span>
@@ -186,6 +189,43 @@ const { title = cta.title, sub = cta.sub, service = '', code = 'home' } = Astro.
 
     const btn = document.getElementById('lfSubmit');
     const formErr = document.getElementById('lfFormErr');
+    let ticket = '', until = 0, preparing;
+    async function post(body) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 15000);
+      try {
+        const res = await fetch('/send.php', {
+          method: 'POST', body, credentials: 'same-origin', cache: 'no-store',
+          redirect: 'error', signal: controller.signal
+        });
+        const data = await res.json().catch(() => null);
+        if (res.status === 429) throw new Error('rate');
+        return {res, data};
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+    function prepare() {
+      if (ticket && Date.now() < until) return Promise.resolve();
+      if (!preparing) {
+        const fields = new FormData();
+        fields.set('action', 'prepare');
+        fields.set('form', f.dataset.code);
+        preparing = post(fields).then(({res, data}) => {
+          if (!res.ok || !/^[a-f0-9]{64}$/.test(data?.ticket)) throw new Error('prepare');
+          ticket = data.ticket;
+          until = Date.now() + (data.ttl - 60) * 1000;
+        }).finally(() => { preparing = null; });
+      }
+      return preparing;
+    }
+    f.addEventListener('input', () => { prepare().catch(() => {}); }, {once: true});
+    async function send(fields) {
+      await prepare();
+      fields.set('ticket', ticket);
+      ticket = '';
+      return post(fields);
+    }
 
     syncContact();
     updatePlan();
@@ -215,10 +255,6 @@ const { title = cta.title, sub = cta.sub, service = '', code = 'home' } = Astro.
         return;
       }
 
-      // Локально (dev-сервер без PHP) — показываем demo-успех без реальной отправки.
-      const isLocal = /^(localhost|127\.|0\.0\.0\.0|\[?::1)/.test(location.hostname);
-      if (isLocal) { showDone(); return; }
-
       btn.disabled = true;
       btn.textContent = 'Отправляю…';
       try {
@@ -226,10 +262,22 @@ const { title = cta.title, sub = cta.sub, service = '', code = 'home' } = Astro.
         const topic = f.dataset.service || (plan?.value ? plan.selectedOptions[0].text : '');
         if (topic) dataToSend.set('task', [topic, dataToSend.get('task')].filter(Boolean).join(' — '));
         f.inert = true;
-        const res = await fetch('/send.php', { method: 'POST', body: dataToSend });
-        const data = await res.json().catch(function () { return null; });
-        if (res.ok && data && data.ok) {
+        let {res, data} = await send(dataToSend);
+        // Повторяем только при явном отказе до приёма заявки.
+        if (res.status === 403 && data?.error === 'renew') {
+          ({res, data} = await send(dataToSend));
+        }
+        if (res.status === 200 && data?.ok === true) {
           showDone();
+        } else if (res.status === 202 && data?.review) {
+          f.hidden = true;
+          done.querySelector('.ok').textContent = 'Заявка принята на проверку';
+          done.querySelector('.ok-sub').textContent = 'Если вопрос срочный, позвоните Миле по номеру ' + f.dataset.phone;
+          done.hidden = false;
+          done.focus();
+        } else if (res.status === 403 || res.status === 409) {
+          track('form_error', {reason:'guard'});
+          fail('Не удалось проверить форму. Разрешите cookie для сайта или позвоните Миле по номеру ' + f.dataset.phone);
         } else if (data && data.errors) {
           if (data.errors.name) setErr(nameEl, data.errors.name);
           if (data.errors.phone) setErr(phoneEl, data.errors.phone);
@@ -241,7 +289,7 @@ const { title = cta.title, sub = cta.sub, service = '', code = 'home' } = Astro.
         }
       } catch (err) {
         track('form_error', {reason:'network'});
-        fail();
+        fail(err.message === 'rate' ? 'Слишком много попыток. Попробуйте через 10 минут или позвоните Миле по номеру ' + f.dataset.phone : '');
       }
     });
   })();

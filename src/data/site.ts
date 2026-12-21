@@ -44,7 +44,7 @@ export const legal = {
   operatorShort: 'ИП Эшназарова М.',
   inn: '__ИНН__',
   ogrnip: '__ОГРНИП__',
-  policyUpdated: '20 июля 2026 г.',
+  policyUpdated: '21 декабря 2026 г.',
   domain: 'milabuh.ru',
   // геокоординаты офиса (для schema.org LocalBusiness) — уточнить по карте
   geo: { lat: '51.768199', lng: '55.096955' },

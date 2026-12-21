@@ -1,4 +1,6 @@
 User-agent: *
 Allow: /
+Disallow: /send.php
+Clean-param: utm_source&utm_medium&utm_campaign&utm_content&utm_term&yclid&gclid&ysclid&fbclid /
 
 Sitemap: https://milabuh.ru/sitemap-index.xml

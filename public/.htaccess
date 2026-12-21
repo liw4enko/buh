@@ -1,5 +1,27 @@
 ErrorDocument 404 /404.html
+ErrorDocument 403 default
 RewriteEngine On
+
+# Return a plain denial without internally requesting the same protected URL.
+RewriteCond %{HTTP_USER_AGENT} "(AhrefsBot|SemrushBot|MJ12bot|netEstate|statdom\.ru/Bot|Konturbot|CensysInspect|SERankingBacklinksBot|keys-so-bot|pimeyes-downloader-api|BacklinksExtendedBot)" [NC]
+RewriteRule ^ - [F,L]
+
+# An ErrorDocument subrequest must not trip the query or path rules again.
+RewriteRule ^404\.html$ - [L]
+RewriteRule ^send\.php/ - [R=404,L]
+RewriteRule ^(?:assets|_astro)/?$ - [F,L]
+
+# The path has already been URL-decoded. Marketing values are not paths.
+<If "%{REQUEST_URI} =~ m#(?i)(?:[*$]|%24|%2a|^/.+/(?:assets|_astro)/)#">
+    ErrorDocument 404 "Not Found"
+</If>
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule (?:[*$]|^.+/(?:assets|_astro)/) - [R=404,L,NC]
+
+# No paginated collections. Match a parameter name, never text in its value.
+RewriteCond %{QUERY_STRING} "(^|&)(?:page|paged|pagen_[0-9]+|[*$]|%24|%2a)(?:=|&|$)" [NC]
+RewriteRule ^ - [R=404,L]
 
 # The service directory has no index of its own.
 RewriteCond %{QUERY_STRING} !^$
@@ -8,6 +30,7 @@ RewriteRule ^uslugi/?$ https://milabuh.ru/#uslugi [R=301,L,NE]
 
 # Only redirect explicit index.html requests, never Apache DirectoryIndex.
 RewriteCond %{THE_REQUEST} \s/+[^\s?]*index\.html[?\s]
+RewriteCond %{REQUEST_FILENAME} -f
 RewriteRule ^((?:[a-z0-9-]+/)*)index\.html$ https://milabuh.ru/$1 [R=301,L]
 
 # Before DirectorySlash, which sees HTTP behind Beget's TLS proxy.
