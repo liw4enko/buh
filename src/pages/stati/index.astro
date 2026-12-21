@@ -1,29 +1,28 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Header from '../../components/Header.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import Footer from '../../components/Footer.astro';
 import { currentArticles } from '../../data/articles';
-import { brand, nav } from '../../data/site';
+import { brand, home, news } from '../../data/site';
 
-const items = nav.map(item => ({ ...item, href: '/' + item.href }));
+const crumbs = [home, news];
 const guides = [...currentArticles].sort((a, b) => a.service.title.localeCompare(b.service.title, 'ru'));
 ---
-<Base title="Статьи бухгалтера об УСН, открытии ИП и вычетах — Бухгалтер плюс"
+<Base crumbs={crumbs} title="Новости и статьи бухгалтера об УСН, открытии ИП и вычетах — Бухгалтер плюс"
   description="Пошаговые инструкции Милы Эшназаровой. Как открыть ИП в Оренбурге, сдать декларацию по УСН и оформить имущественный вычет по квартире и ипотеке."
   ogImage="/assets/about.jpg">
-  <Header items={items} />
+  <Header />
   <main>
     <div class="intro">
       <div class="wrap">
         <div class="eyebrow">{brand.person} · Бухгалтер</div>
-        <h1>Статьи и инструкции</h1>
+        <h1>Новости и статьи</h1>
         <p>Показываю на примерах, как подготовить документы и проверить расчёты перед отправкой в налоговую.</p>
       </div>
     </div>
+    <Breadcrumbs items={crumbs} />
     <div class="wrap">
-      <nav aria-label="Путь по сайту">
-        <a href="/">Главная</a> <span aria-hidden="true">/</span> <span aria-current="page">Статьи</span>
-      </nav>
       <div class="guides">
         {guides.map(({ page, href }) =>
           <a class="guide" href={href}>
@@ -43,9 +42,7 @@ const guides = [...currentArticles].sort((a, b) => a.service.title.localeCompare
   h1 { font-size:clamp(32px,5vw,58px); line-height:1.08; font-weight:800; }
   p { margin:0; color:var(--ink-2); }
   .intro p { max-width:660px; font-size:clamp(18px,1.6vw,21px); margin-top:18px; }
-  nav { display:flex; gap:10px; padding-block:24px 32px; font-size:14px; color:var(--muted); }
-  nav a:hover { text-decoration:underline; }
-  .guides { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:22px; padding-bottom:80px; }
+  .guides { padding-top:32px; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:22px; padding-bottom:80px; }
   .guide { display:flex; flex-direction:column; gap:14px; padding:clamp(22px,3vw,36px); border-radius:var(--radius); border:1px solid var(--line-2); box-shadow:var(--shadow); overflow-wrap:anywhere; }
   .guide:hover,.guide:focus-visible { border-color:var(--green-d); }
   .guide small,.guide strong { color:var(--green-d); font-weight:650; }

@@ -67,6 +67,9 @@ export const analytics = {
 
 export const replyHours = contacts.hours + ' по Оренбургу';
 
+export const home = { label: 'Главная', href: '/' };
+export const news = { label: 'Новости', href: '/stati/' };
+
 export const nav = [
   { label: 'Услуги', href: '#uslugi' },
   { label: 'Цены', href: '#ceny' },

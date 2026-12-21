@@ -5,7 +5,8 @@ import Footer from '../../components/Footer.astro';
 import DisclosureList from '../../components/DisclosureList.astro';
 import FilingDates from '../../components/FilingDates.astro';
 import { articles, currentArticles, readableDate } from '../../data/articles';
-import { brand } from '../../data/site';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import { brand, home, news } from '../../data/site';
 
 export function getStaticPaths() {
   return articles.map(article => ({ params: { slug: article.slug }, props: article }));
@@ -23,8 +24,9 @@ const previous = articles.filter(a => a.page.archiveOf === mainSlug)
   .sort((a, b) => b.page.period! - a.page.period!);
 const h1 = page.archiveOf && !page.h1.includes(String(page.period))
   ? page.h1 + ' за ' + page.period + ' год' : page.h1;
+const crumbs = [home, news, { label: h1, href }];
 const menu = [
-  { href: '/stati/', label: 'Все статьи' },
+  { href: '/#uslugi', label: 'Услуги' },
   { href: '#soderzhanie', label: 'Содержание' },
   { href: '#faq', label: 'Вопросы' },
   { href: '#pomoshch', label: 'Помощь бухгалтера' }
@@ -32,7 +34,7 @@ const menu = [
 ---
 <Base title={page.archiveOf ? 'Архив · ' + page.title : page.title}
   description={page.description} questions={page.faq}
-  article={{ headline: h1, service: service.title, path: service.href }}>
+  crumbs={crumbs} article={{ headline: h1 }}>
   <Header items={menu} />
   <main>
     <article>
@@ -65,11 +67,7 @@ const menu = [
           </div>
         </div>
       </div>
-      <nav class="wrap path" aria-label="Путь по сайту">
-        <a href="/">Главная</a><span aria-hidden="true">/</span>
-        <a href={service.href}>{service.title}</a><span aria-hidden="true">/</span>
-        <span aria-current="page">{h1}</span>
-      </nav>
+      <Breadcrumbs items={crumbs} />
       <div class="wrap grid">
         <aside id="soderzhanie">
           <nav aria-label="Содержание статьи">
@@ -122,8 +120,8 @@ const menu = [
   .editions { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin-top:18px; }
   .editions b,.editions a { padding:8px 12px; border-radius:12px; background:white; }
   .editions b { background:var(--green-d); color:white; }
-  .path { display:flex; align-items:baseline; flex-wrap:wrap; gap:4px 10px; padding-block:24px 34px; font-size:14px;color:var(--muted); }
-  .path a:hover,aside a:hover,.more a:hover { color:var(--green-d); text-decoration: underline; text-underline-offset:4px; }
+  .grid { padding-top:34px; }
+  aside a:hover,.more a:hover { color:var(--green-d); text-decoration: underline; text-underline-offset:4px; }
   .grid { grid-template-columns:minmax(230px, 26%) minmax(0,760px); }
   aside { position:sticky; top:116px; padding:22px; background:var(--bg-soft); border-radius:var(--radius); }
   aside a { display:block; font-size:15px; font-weight:550; line-height:1.35; padding:9px 0; }
@@ -161,7 +159,7 @@ const menu = [
     .note { padding:18px 20px; }
     .author { padding-bottom:12px; }
     .author img { width:44px;height:44px; }
-    .path { padding-block:16px 24px; }
+    .grid { padding-top:24px; }
     aside { position:static; }
     .copy { font-size:17px; }
     #pomoshch { padding:22px; }
@@ -176,5 +174,5 @@ const menu = [
     .copy :global(blockquote){padding:16px;}
     .more { padding-block:34px 52px; }
   }
-  @media print { aside,.path,.more,#pomoshch {display:none} .grid,.intro-grid{display:block} .intro{padding:10px 0} .copy :global(table){break-inside:avoid} }
+  @media print { aside,.more,#pomoshch {display:none} .grid,.intro-grid{display:block} .intro{padding:10px 0} .copy :global(table){break-inside:avoid} }
 </style>

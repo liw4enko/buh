@@ -2,11 +2,10 @@
 import Base from '../layouts/Base.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import { brand, nav } from '../data/site';
-const items = nav.map(item => ({ ...item, href: '/' + item.href }));
+import { brand } from '../data/site';
 ---
 <Base title={`Страница не найдена — ${brand.name}`} description="Перейдите на главную или выберите бухгалтерскую услугу." noindex>
-  <Header items={items} />
+  <Header />
   <main class="wrap">
     <section class="card">
       <p class="eyebrow">Ошибка 404</p>

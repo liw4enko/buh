@@ -1,0 +1,36 @@
+---
+import { home } from '../data/site';
+interface Props { items?: (typeof home)[] }
+const { items = [home] } = Astro.props;
+---
+<nav class="crumbs" aria-label="Путь по сайту">
+  <div class="wrap">
+    <ol>
+      {items.map((item, i) => (
+        <li>
+          {i === items.length - 1
+            ? <span aria-current="page">{item.label}</span>
+            : <a href={item.href}>{item.label}</a>}
+        </li>
+      ))}
+    </ol>
+    <slot />
+  </div>
+</nav>
+
+<style>
+  .crumbs { background: var(--bg-soft); color: var(--muted); font-size: 14px; border-bottom: 1px solid var(--line-2); }
+  .wrap { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; padding-block: 18px; }
+  ol { display: flex; flex-wrap: wrap; align-items: baseline; gap: 5px 12px; list-style: none; padding: 0; margin: 0; }
+  li { display: flex; align-items: baseline; gap: 12px; }
+  li:not(:last-child)::after { content: ''; width: 6px; height: 6px; transform: translateY(-2px) rotate(45deg); border: solid #8493a8; border-width: 1.5px 1.5px 0 0; }
+  a { color: var(--green-d); font-weight: 600; }
+  a:hover, a:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
+  span { color: var(--ink-2); font-weight: 600; overflow-wrap: anywhere; }
+  @media (max-width: 760px) {
+    .crumbs { font-size: 13px; }
+    .wrap { padding-block: 14px; }
+    ol, li { column-gap: 8px; }
+  }
+  @media print { .crumbs { display: none; } }
+</style>

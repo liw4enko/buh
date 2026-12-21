@@ -2,6 +2,8 @@
 import Base from '../layouts/Base.astro';
 import Header from '../components/Header.astro';
 import Hero from '../components/Hero.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import { news } from '../data/site';
 import Services from '../components/Services.astro';
 import WhyOutsource from '../components/WhyOutsource.astro';
 import About from '../components/About.astro';
@@ -16,6 +18,9 @@ import Footer from '../components/Footer.astro';
   <Header />
   <main>
     <Hero />
+    <Breadcrumbs>
+      <a class="publications" href={news.href}>Новости и статьи <span aria-hidden="true">→</span></a>
+    </Breadcrumbs>
     <Pricing />
     <Services />
     <WhyOutsource />
@@ -27,3 +32,8 @@ import Footer from '../components/Footer.astro';
   </main>
   <Footer />
 </Base>
+<style>
+  .publications { color: var(--green-d); font-weight: 600; }
+  .publications:hover { text-decoration: underline; text-underline-offset: 3px; }
+  main :global(#ceny) { padding-top: clamp(36px, 4vw, 60px); }
+</style>

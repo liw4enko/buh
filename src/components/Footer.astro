@@ -1,16 +1,18 @@
 ---
 import Icon from './Icon.astro';
-import { brand, contacts, services } from '../data/site';
+import { brand, contacts, services, news } from '../data/site';
+import { currentArticles } from '../data/articles';
 const year = 2026;
+const latest = [...currentArticles].sort((a,b) => b.page.checked.localeCompare(a.page.checked)).slice(0,4);
 ---
 <footer>
   <div class="wrap">
     <div class="grid">
       <div class="col-brand">
-        <div class="logo">
+        <a class="logo" href="/" aria-label={brand.name + ' — главная'}>
           <span class="mark"><Icon name="logo" size={17} stroke="#fff" width={1.9} /></span>
           <span><b>{brand.name}</b><small>{brand.role}</small></span>
-        </div>
+        </a>
         <p>Бухгалтерские услуги для ИП, ООО и частных лиц. Офис в Оренбурге, онлайн по России.</p>
         <div class="msgr">
           <a class="m-max" href={contacts.maxLink} aria-label="Написать в MAX" target="_blank" rel="noopener"><img src="/assets/max.svg" alt="" width="40" height="40" /></a>
@@ -20,14 +22,21 @@ const year = 2026;
       </div>
 
       <div>
-        <h2>Услуги</h2>
+        <h2><a href="/#uslugi">Услуги</a></h2>
         <div class="links">
           {services.map((s) => <a href={s.href}>{s.title}</a>)}
         </div>
       </div>
 
+      <nav aria-label="Новости и статьи">
+        <h2><a href={news.href}>{news.label}</a></h2>
+        <div class="links">
+          {latest.map(a => <a href={a.href}>{a.page.h1}</a>)}
+          <a class="all-news" href={news.href}>Все публикации <span aria-hidden="true">→</span></a>
+        </div>
+      </nav>
       <div>
-        <h2>Контакты</h2>
+        <h2><a href="/#kontakty">Контакты</a></h2>
         <div class="links">
           <a href={contacts.phoneHref}>{contacts.phone}</a>
           <a href={`mailto:${contacts.email}`}>{contacts.email}</a>
@@ -39,7 +48,6 @@ const year = 2026;
 
     <div class="bottom">
       <span>© {year} «{brand.name}». Бухгалтерские услуги в Оренбурге.</span>
-      <a href="/stati/">Статьи и инструкции</a>
       <a href="/politika-konfidencialnosti/">Политика конфиденциальности</a>
     </div>
   </div>
@@ -47,7 +55,7 @@ const year = 2026;
 
 <style>
   footer { background: var(--ink); color: #c6d0e0; padding: 56px 0 28px; }
-  .grid { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 40px; padding-bottom: 34px; border-bottom: 1px solid rgba(255,255,255,.12); }
+  .grid { display: grid; grid-template-columns: 1fr 1fr 1.1fr 1fr; gap: 32px; padding-bottom: 34px; border-bottom: 1px solid rgba(255,255,255,.12); }
   .logo { display: flex; align-items: center; gap: 11px; margin-bottom: 14px; }
   .mark { width: 34px; height: 34px; border: 1.6px solid rgba(255,255,255,.6); border-radius: 8px; display: flex; align-items: center; justify-content: center; }
   .logo b { display: block; color: #fff; font-size: 16px; font-weight: 800; }
@@ -55,7 +63,8 @@ const year = 2026;
   .col-brand p { font-size: 14px; max-width: 320px; line-height: 1.6; margin: 0 0 16px; }
   h2 { color: #fff; font-size: 15px; margin: 0 0 14px; }
   .links { display: flex; flex-direction: column; gap: 9px; font-size: 15px; }
-  .links a:hover { color: #fff; }
+  .all-news { color: var(--green-200); font-weight: 650; }
+  .links a:hover, h2 a:hover { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
   .msgr { display: flex; gap: 10px; }
   .msgr a { width: 40px; height: 40px; border-radius: 10px; overflow: hidden; display: flex; align-items: center; justify-content: center; transition: transform .15s; }
   .msgr a:hover { transform: translateY(-2px); }
@@ -65,5 +74,6 @@ const year = 2026;
   .m-tg svg { width: 22px; height: 22px; }
   .m-phone { background: var(--green); }
   .bottom { padding-top: 22px; font-size: 13px; color: #b0bfd4; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
-  @media (max-width: 820px) { .grid { grid-template-columns: 1fr; gap: 28px; } }
+  @media (max-width: 1050px) { .grid { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 640px) { .grid { grid-template-columns: 1fr; gap: 28px; } }
 </style>

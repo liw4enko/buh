@@ -23,7 +23,8 @@ const { related } = Astro.props;
 <style>
   /* ——— секция с карточками: «воздушный» фон (radial-gradients + blur + шум + виньетка) ——— */
   .allsvc-band {
-    position: relative; overflow: hidden;
+    /* Обрезаем декор, не создавая отдельную прокрутку при переходе к карточке. */
+    position: relative; overflow: clip;
     background:
       radial-gradient(60% 85% at 8% 12%,  rgba(255,255,255,.85) 0%, rgba(255,255,255,0) 55%),
       radial-gradient(72% 95% at 90% 14%, rgba(158,192,248,.20) 0%, rgba(158,192,248,0) 60%),

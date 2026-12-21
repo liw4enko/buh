@@ -6,10 +6,11 @@ import { analytics, brand, contacts, legal, seo, services, faq } from '../data/s
 interface Props {
   title?: string; description?: string; noindex?: boolean; ogImage?: string;
   service?: string;
-  article?: { headline: string; service: string; path: string };
+  article?: { headline: string };
+  crumbs?: { label: string; href: string }[];
   questions?: typeof faq;
 }
-const { title = seo.title, description = seo.description, noindex = false, ogImage, service, article,
+const { title = seo.title, description = seo.description, noindex = false, ogImage, service, article, crumbs,
   questions = Astro.url.pathname === '/' ? faq : [] } = Astro.props;
 
 const site = Astro.site ?? new URL('https://milabuh.ru');
@@ -91,26 +92,18 @@ const schema = {
       '@type': 'Service', '@id': canonical + '#service',
       name: service, url: canonical, description, provider: { '@id': businessId },
       areaServed: ['Оренбург', 'Оренбургская область', 'Россия'],
-    }, {
-      '@type': 'BreadcrumbList',
-      itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'Главная', item: site.origin + '/' },
-        { '@type': 'ListItem', position: 2, name: 'Услуги', item: site.origin + '/#uslugi' },
-        { '@type': 'ListItem', position: 3, name: service, item: canonical },
-      ],
     }] : [],
     ...article ? [{
       '@type': 'Article', '@id': canonical + '#article', url: canonical,
       headline: article.headline, description, mainEntityOfPage: canonical,
       author: { '@id': personId }, publisher: { '@id': businessId },
       image: photoUrl, inLanguage: 'ru-RU',
-    }, {
+    }] : [],
+    ...crumbs && crumbs.length > 1 ? [{
       '@type': 'BreadcrumbList',
-      itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'Главная', item: site.origin + '/' },
-        { '@type': 'ListItem', position: 2, name: article.service, item: new URL(article.path, site).href },
-        { '@type': 'ListItem', position: 3, name: article.headline, item: canonical },
-      ],
+      itemListElement: crumbs.map(({ label, href }, i) => ({
+        '@type': 'ListItem', position: i + 1, name: label, item: new URL(href, site).href,
+      })),
     }] : [],
     ...questions.length ? [{
       '@type': 'FAQPage',

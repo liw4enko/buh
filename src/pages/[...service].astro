@@ -9,7 +9,8 @@ import ServiceCard from '../components/ServiceCard.astro';
 import DisclosureList from '../components/DisclosureList.astro';
 import Faq from '../components/Faq.astro';
 import Cta from '../components/Cta.astro';
-import { brand, contacts, services } from '../data/site';
+import { brand, contacts, services, home } from '../data/site';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
 import { details } from '../data/servicePages';
 import { currentArticles } from '../data/articles';
 
@@ -21,30 +22,23 @@ export function getStaticPaths() {
 }
 interface Props { service: typeof services[number] }
 const { service } = Astro.props;
+const crumbs = [home, { label: 'Услуги', href: '/#uslugi' }, { label: service.title, href: service.href }];
 const page = details[service.icon];
 const guideArticles = currentArticles.filter(a => a.service.icon === service.icon);
 const guide = page.guide;
 const nextService = services.find(s => s.icon === guide.target)!;
 const related = page.related.map(key => services.find(s => s.icon === key)!);
 const items = [
-  { href: '/#uslugi', label: 'Все услуги' }, { href: '#sostav', label: 'Что входит' },
+  { href: '/#uslugi', label: 'Услуги' }, { href: '#sostav', label: 'Что входит' },
   { href: '#situacii', label: 'Примеры' }, { href: '#faq', label: 'Вопросы' },
   { href: '#zayavka', label: 'Связаться' },
 ];
 ---
-<Base ogImage={page.portrait === 'coffee' ? '/assets/hero-ip.webp' : undefined} title={page.title} description={page.description} service={service.title} questions={page.faq}>
+<Base crumbs={crumbs} ogImage={page.portrait === 'coffee' ? '/assets/hero-ip.webp' : undefined} title={page.title} description={page.description} service={service.title} questions={page.faq}>
   <Header items={items} />
   <main>
     <Hero code={service.icon} service={{ ...page, price: service.price }} />
-    <nav class="crumbs" aria-label="Путь по сайту">
-      <div class="wrap">
-        <a href="/">Главная</a>
-        <span aria-hidden="true">/</span>
-        <a href="/#uslugi">Услуги</a>
-        <span aria-hidden="true">/</span>
-        <span aria-current="page">{service.title}</span>
-      </div>
-    </nav>
+    <Breadcrumbs items={crumbs} />
     <Process scope={{ title: page.scopeTitle, items: page.scope }} />
     <section class="wrap sec cases" id="situacii">
       <div class="center">
@@ -95,14 +89,7 @@ const items = [
 </Base>
 
 <style>
-  .crumbs { background: var(--bg-soft); color: var(--muted); font-size: 14px; }
-  .crumbs .wrap {
-    display: flex; align-items: baseline; gap: 10px;
-    padding-top: 20px; padding-bottom: 16px;
-  }
-  .crumbs a:hover { text-decoration: underline; text-underline-offset: 3px; }
-  .crumbs [aria-current] { font-weight: 600; color: var(--green-d); }
-  .crumbs + :global(#sostav > .wrap) { padding-top: 26px; }
+  main :global(#sostav > .wrap) { padding-top: 26px; }
   .examples {
     display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
     align-items: start; gap: 40px; margin-top: 46px;
@@ -146,9 +133,7 @@ const items = [
     .bio { gap: 16px; }
   }
   @media (max-width: 760px) {
-    .crumbs { font-size: 13px; }
-    .crumbs .wrap { gap: 6px; padding-top: 14px; padding-bottom: 10px; }
-    .crumbs + :global(#sostav > .wrap) { padding-top: 20px; }
+    main :global(#sostav > .wrap) { padding-top: 20px; }
     .bio { display: grid; grid-template-columns: 70px 1fr; align-items: start; }
     .bio img { width: 70px; height: 70px; }
     .bio h2 { font-size: 18px; }
