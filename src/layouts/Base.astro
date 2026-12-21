@@ -6,9 +6,10 @@ import { analytics, brand, contacts, legal, seo, services, faq } from '../data/s
 interface Props {
   title?: string; description?: string; noindex?: boolean; ogImage?: string;
   service?: string;
+  article?: { headline: string; service: string; path: string };
   questions?: typeof faq;
 }
-const { title = seo.title, description = seo.description, noindex = false, ogImage, service,
+const { title = seo.title, description = seo.description, noindex = false, ogImage, service, article,
   questions = Astro.url.pathname === '/' ? faq : [] } = Astro.props;
 
 const site = Astro.site ?? new URL('https://milabuh.ru');
@@ -96,6 +97,19 @@ const schema = {
         { '@type': 'ListItem', position: 1, name: 'Главная', item: site.origin + '/' },
         { '@type': 'ListItem', position: 2, name: 'Услуги', item: site.origin + '/#uslugi' },
         { '@type': 'ListItem', position: 3, name: service, item: canonical },
+      ],
+    }] : [],
+    ...article ? [{
+      '@type': 'Article', '@id': canonical + '#article', url: canonical,
+      headline: article.headline, description, mainEntityOfPage: canonical,
+      author: { '@id': personId }, publisher: { '@id': businessId },
+      image: photoUrl, inLanguage: 'ru-RU',
+    }, {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Главная', item: site.origin + '/' },
+        { '@type': 'ListItem', position: 2, name: article.service, item: new URL(article.path, site).href },
+        { '@type': 'ListItem', position: 3, name: article.headline, item: canonical },
       ],
     }] : [],
     ...questions.length ? [{
@@ -208,7 +222,7 @@ const ymEnabled = import.meta.env.PROD && !!YM;
   <meta name="ICBM" content={`${legal.geo.lat}, ${legal.geo.lng}`} />
 
   <!-- Open Graph -->
-  <meta property="og:type" content="website" />
+  <meta property="og:type" content={article ? 'article' : 'website'} />
   <meta property="og:title" content={title} />
   <meta property="og:description" content={description} />
   <meta property="og:locale" content="ru_RU" />
@@ -231,7 +245,7 @@ const ymEnabled = import.meta.env.PROD && !!YM;
     <meta name="yandex-verification" content="7f7789f35e736310" />
     <meta name="google-site-verification" content="ps1mWyhZW6_Y6UFRmbegjskXQCIkKLriG8URfPO96rk" />
   </>}
-  {!noindex && <link rel="preload" as="image" href={ogImage ?? '/assets/hero.jpg'} fetchpriority="high" />}
+  {!noindex && <link rel="preload" as="image" href={article ? '/assets/about.jpg' : ogImage ?? '/assets/hero.jpg'} fetchpriority="high" />}
   <link rel="preload" as="font" type="font/woff2" href={cyrillic} crossorigin="anonymous" />
 
   {!isError && <script type="application/ld+json" set:html={JSON.stringify(schema)} />}

@@ -11,6 +11,7 @@ import Faq from '../components/Faq.astro';
 import Cta from '../components/Cta.astro';
 import { brand, contacts, services } from '../data/site';
 import { details } from '../data/servicePages';
+import { currentArticles } from '../data/articles';
 
 export function getStaticPaths() {
   return services.map(service => ({
@@ -21,6 +22,7 @@ export function getStaticPaths() {
 interface Props { service: typeof services[number] }
 const { service } = Astro.props;
 const page = details[service.icon];
+const guideArticles = currentArticles.filter(a => a.service.icon === service.icon);
 const guide = page.guide;
 const nextService = services.find(s => s.icon === guide.target)!;
 const related = page.related.map(key => services.find(s => s.icon === key)!);
@@ -73,6 +75,7 @@ const items = [
         {service.icon === 'restore' && <p>Уточню, какие месяцы требуют исправления, и согласую стоимость по периодам.</p>}
         <a class="btn guide-action" href="#zayavka">Обсудить мой вариант</a>
         <p>{guide.question} <a href={nextService.href}>{guide.link} <span aria-hidden="true">→</span></a></p>
+        {guideArticles.map(a => <p>Пошаговая инструкция · <a href={a.href}>{a.page.h1} <span aria-hidden="true">→</span></a></p>)}
       </section>
       <div class="bio">
         <img src="/assets/about.jpg" width="116" height="116" loading="lazy" alt={brand.person} />

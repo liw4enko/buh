@@ -39,7 +39,15 @@ const { items = nav } = Astro.props as { items?: typeof nav };
     menu.classList.toggle('open', open);
     button.setAttribute('aria-expanded', String(open));
   }
-  button.addEventListener('click', () => toggle(!menu.classList.contains('open')));
+  button.addEventListener('click', e => {
+    const open = !menu.classList.contains('open');
+    toggle(open);
+    if (open && e.detail === 0) menu.querySelector('a')?.focus();
+  });
+  document.addEventListener('focusin', e => {
+    const target = e.target as Node;
+    if (!menu.contains(target) && !button.contains(target)) toggle(false);
+  });
   document.addEventListener('click', e => { if (!button.contains(e.target as Node)) toggle(false); });
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape' && menu.classList.contains('open')) {
@@ -75,6 +83,9 @@ const { items = nav } = Astro.props as { items?: typeof nav };
   .burger { display: none; flex-direction: column; gap: 5px; background: none; border: 0; cursor: pointer; padding: 8px; }
   .burger span { width: 24px; height: 2px; background: var(--ink); border-radius: 2px; }
 
+  @media (min-width: 1141px) and (max-width: 1180px) {
+    .links { gap: 18px; }
+  }
   @media (max-width: 1140px) {
     .links { display: none; }
     .burger { display: flex; }

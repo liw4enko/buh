@@ -1,0 +1,180 @@
+---
+import Base from '../../layouts/Base.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import DisclosureList from '../../components/DisclosureList.astro';
+import FilingDates from '../../components/FilingDates.astro';
+import { articles, currentArticles, readableDate } from '../../data/articles';
+import { brand } from '../../data/site';
+
+export function getStaticPaths() {
+  return articles.map(article => ({ params: { slug: article.slug }, props: article }));
+}
+type Props = typeof articles[number];
+const { slug, page, source, service, href } = Astro.props;
+const { Content } = source;
+const sections = source.getHeadings();
+const headings = sections.filter(h => h.depth === 2);
+const late = sections.find(h => h.text === 'Если пропустили срок сдачи');
+if (page.deadlines?.length && !late) throw new Error('Нет раздела о пропуске срока в ' + slug);
+const mainSlug = page.archiveOf ?? slug;
+const current = currentArticles.find(a => a.slug === mainSlug)!;
+const previous = articles.filter(a => a.page.archiveOf === mainSlug)
+  .sort((a, b) => b.page.period! - a.page.period!);
+const h1 = page.archiveOf && !page.h1.includes(String(page.period))
+  ? page.h1 + ' за ' + page.period + ' год' : page.h1;
+const menu = [
+  { href: '/stati/', label: 'Все статьи' },
+  { href: '#soderzhanie', label: 'Содержание' },
+  { href: '#faq', label: 'Вопросы' },
+  { href: '#pomoshch', label: 'Помощь бухгалтера' }
+];
+---
+<Base title={page.archiveOf ? 'Архив · ' + page.title : page.title}
+  description={page.description} questions={page.faq}
+  article={{ headline: h1, service: service.title, path: service.href }}>
+  <Header items={menu} />
+  <main>
+    <article>
+      <div class="intro">
+        <div class="wrap intro-grid">
+          <div>
+            <div class="eyebrow">{page.topic}{page.period && ' · ' + page.period + ' год'}</div>
+            {page.archiveOf && <div class="archived">
+              <b>Архив за {page.period} год</b>
+              <p>Форма и расчёты относятся к этому периоду. Для другого года правила могут отличаться.</p>
+              <a href={current.href}>Открыть инструкцию за {current.page.period} год →</a>
+            </div>}
+            <h1>{h1}</h1>
+            <p class="dek">{page.lead}</p>
+            {previous.length > 0 && <nav class="editions" aria-label="Редакции по годам">
+              <span>Отчётный год</span>
+              {[current, ...previous].map(a =>
+                a.href === href ? <b aria-current="page">{a.page.period}</b> :
+                  <a href={a.href}>{a.page.period}</a>)}
+            </nav>}
+          </div>
+          <div class="note">
+            <div class="author">
+              <img width="58" height="58" src="/assets/about.jpg" alt="" />
+              <div><b>{brand.person}</b><small>Бухгалтер · Оренбург</small></div>
+            </div>
+            <strong>{page.fact}</strong>
+            {page.detail && <p>{page.detail}</p>}
+            {page.deadlines?.length && late && <FilingDates dates={page.deadlines} lateHref={'#' + late.slug} />}
+          </div>
+        </div>
+      </div>
+      <nav class="wrap path" aria-label="Путь по сайту">
+        <a href="/">Главная</a><span aria-hidden="true">/</span>
+        <a href={service.href}>{service.title}</a><span aria-hidden="true">/</span>
+        <span aria-current="page">{h1}</span>
+      </nav>
+      <div class="wrap grid">
+        <aside id="soderzhanie">
+          <nav aria-label="Содержание статьи">
+            <div class="eyebrow">В этой статье</div>
+            {headings.map(h => <a href={'#' + h.slug}>{h.text}</a>)}
+            <a href="#faq">Частые вопросы</a>
+            <small>Проверено <time datetime={page.checked}>{readableDate(page.checked)}</time></small>
+          </nav>
+        </aside>
+        <div class="reader">
+          <div class="copy"><Content /></div>
+          <section id="faq">
+            <h2>Частые вопросы</h2>
+            <DisclosureList items={page.faq} group="faq" />
+          </section>
+          <section id="pomoshch">
+            <h2>{page.prompt}</h2>
+            <p>На странице услуги я объясняю, что подготовить и от чего зависит цена. Для первого обращения достаточно описать ситуацию. Документы и пароли присылать не нужно.</p>
+            <a class="btn" href={service.href}>{page.button} <span aria-hidden="true">→</span></a>
+          </section>
+        </div>
+      </div>
+    </article>
+    <nav class="wrap more" aria-label="Другие статьи">
+      <h2>Читайте также</h2>
+      <div>{currentArticles.filter(a => a.slug !== mainSlug).map(a =>
+        <a href={a.href}><small>{a.page.topic}</small>{a.page.h1} <span aria-hidden="true">→</span></a>
+      )}</div>
+    </nav>
+  </main>
+  <Footer />
+</Base>
+
+<style>
+  article, .more { overflow-wrap:anywhere; }
+  .intro { padding: 146px 0 55px; background: radial-gradient(ellipse at 89% 8%,#cfe8df 0,transparent 50%),linear-gradient(125deg,#f9fafb,#eaf0f6); }
+  .intro-grid,.grid { display:grid; align-items:start; gap:clamp(36px,5vw,85px); }
+  .intro-grid { grid-template-columns:minmax(0,1fr) minmax(274px,29%); align-items:center; }
+  h1 { font-size:clamp(34px,4.4vw,58px); line-height:1.06; font-weight:800; text-wrap:balance; }
+  .dek { font-size:clamp(18px,1.55vw,21px); color:var(--ink-2);max-width: 730px; margin:20px 0 0; }
+  .note { background:rgb(255 255 255 / 68%); padding:28px; border:1px solid white; backdrop-filter:blur(18px); border-radius:24px; box-shadow:var(--shadow); }
+  .author { display:flex; align-items:center; gap:14px; padding-bottom:20px; border-bottom:1px solid var(--line-2); }
+  .author img { border-radius:50%; object-fit:cover; }
+  small { display:block; color:var(--muted);font-size:14px;font-weight:500; }
+  .note strong { display:block; font-size:clamp(26px,2.2vw,33px); letter-spacing:-.04em; color:var(--green-d); margin:14px 0 4px; line-height:1.18; }
+  .note p { margin:0; }
+  .archived { margin-bottom:22px; padding:16px 20px; border-radius:16px; background:#fff5e5; color:#633d1d; }
+  .archived p { margin:5px 0; }
+  .archived a,.editions a { color:var(--green-d); text-decoration:underline; text-underline-offset:3px; font-weight:650; }
+  .editions { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin-top:18px; }
+  .editions b,.editions a { padding:8px 12px; border-radius:12px; background:white; }
+  .editions b { background:var(--green-d); color:white; }
+  .path { display:flex; align-items:baseline; flex-wrap:wrap; gap:4px 10px; padding-block:24px 34px; font-size:14px;color:var(--muted); }
+  .path a:hover,aside a:hover,.more a:hover { color:var(--green-d); text-decoration: underline; text-underline-offset:4px; }
+  .grid { grid-template-columns:minmax(230px, 26%) minmax(0,760px); }
+  aside { position:sticky; top:116px; padding:22px; background:var(--bg-soft); border-radius:var(--radius); }
+  aside a { display:block; font-size:15px; font-weight:550; line-height:1.35; padding:9px 0; }
+  aside small { padding-top:14px; margin-top:10px; border-top:1px solid var(--line-2); }
+  .reader { min-width:0; }
+  .copy { font-size:18px; line-height:1.68; }
+  h2,.copy :global(h2) { font-weight:760; line-height:1.18; font-size:clamp(25px,2.5vw,34px); margin:0 0 20px; text-wrap:balance; }
+  .copy :global(h2:not(:first-child)), #faq,#pomoshch { margin-top:44px; }
+  .copy :global(h3) { margin:30px 0 10px; font-size:22px; line-height:1.22; }
+  .copy :global(p) { margin:0 0 16px; }
+  .copy :global(a) { color:var(--green-d); text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:3px; }
+  .copy :global(a:hover) { color:var(--green-h); }
+  .copy :global(ul),.copy :global(ol) { padding-left:1.4em; }
+  .copy :global(li) { margin-bottom:12px; padding-left:5px; }
+  .copy :global(li::marker) { color:var(--green-d);font-weight:700; }
+  .copy :global(blockquote) { background:var(--green-100); border-left:4px solid var(--green); padding:20px 24px; margin:26px 0; border-radius:0 var(--radius-s) var(--radius-s) 0; }
+  .copy :global(blockquote p) { margin:0; }
+  .copy :global(table) { width:100%; font-size:16px; line-height:1.45; border-collapse:separate; border-spacing:0; border:1px solid var(--line-2); border-radius:14px; overflow:hidden; margin:24px 0; font-variant-numeric:tabular-nums; }
+  .copy :global(th),.copy :global(td) { padding:13px 14px; vertical-align:top; }
+  .copy :global(th) { background:var(--green-100);text-align:left; }
+  .copy :global([align=right]) { text-align:right; }
+  .copy :global(td) { border-top:1px solid var(--line-2); }
+  .copy :global(tr:nth-child(even)) { background:var(--bg-soft); }
+  #pomoshch { background:var(--ink); color:white; padding:32px; border-radius:var(--radius); }
+  #pomoshch p { color:#e4eaf1; }
+  #pomoshch .btn { background:white;color:var(--green-d);white-space:normal; text-align:center; }
+  .more { padding-block:56px 80px; }
+  .more div { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
+  .more a { border:1px solid var(--line-2);border-radius:var(--radius);padding:22px;font-size:18px;font-weight:650; }
+  .more small { margin-bottom:8px; color:var(--green-d); }
+  @media(max-height:790px){aside{position:static}}
+  @media(max-width:900px){
+    .grid,.intro-grid,.more div { grid-template-columns:minmax(0,1fr); gap:22px; }
+    .intro { padding:116px 0 30px; }
+    .note { padding:18px 20px; }
+    .author { padding-bottom:12px; }
+    .author img { width:44px;height:44px; }
+    .path { padding-block:16px 24px; }
+    aside { position:static; }
+    .copy { font-size:17px; }
+    #pomoshch { padding:22px; }
+  }
+  @media(max-width:560px){
+    h1 { font-size:clamp(28px,8vw,35px); }
+    .copy :global(table) { font-size:14px; line-height:1.38; hyphens:auto; }
+    .copy :global(th),.copy :global(td) { padding:10px 7px; }
+    .copy :global(td[align=right]) { white-space:nowrap; }
+    .copy :global(table:has(th:nth-child(4))) { font-size:13px; }
+    .copy :global(table:has(th:nth-child(4)) th),.copy :global(table:has(th:nth-child(4)) td){padding:9px 4px}
+    .copy :global(blockquote){padding:16px;}
+    .more { padding-block:34px 52px; }
+  }
+  @media print { aside,.path,.more,#pomoshch {display:none} .grid,.intro-grid{display:block} .intro{padding:10px 0} .copy :global(table){break-inside:avoid} }
+</style>

@@ -1,0 +1,45 @@
+---
+import { readableDate } from '../data/articles';
+interface Props {
+  dates: { who: string; date: string }[];
+  lateHref: string;
+}
+const { dates, lateHref } = Astro.props;
+---
+<div class="filing" data-filing>
+  {dates.map(({ who, date }) =>
+    <p>
+      <b>{who}</b> · <time datetime={date}>{readableDate(date)}</time>
+      <span hidden></span>
+    </p>
+  )}
+  <a href={lateHref}>Что делать, если пропустили срок ↓</a>
+</div>
+<script is:inline>
+  (() => {
+    const card = document.querySelector('[data-filing]');
+    const localDay = new Intl.DateTimeFormat('sv-SE', {
+      timeZone: 'Asia/Yekaterinburg', year: 'numeric', month: '2-digit', day: '2-digit'
+    });
+    function update() {
+      const today = localDay.format(new Date());
+      for (const time of card.querySelectorAll('time')) {
+        const status = time.nextElementSibling;
+        status.hidden = time.dateTime > today;
+        status.textContent = status.hidden ? '' :
+          time.dateTime === today ? 'Сегодня последний день' : 'Срок сдачи прошёл';
+      }
+    }
+    update();
+    window.addEventListener('pageshow', update);
+    document.addEventListener('visibilitychange', update);
+    window.setInterval(update, 60000);
+  })();
+</script>
+<style>
+  .filing { margin-top: 12px; font-size: 16px; }
+  p { margin: 6px 0; }
+  span:not([hidden]) { display:block; color:#894014; font-weight:650; font-size:14px; }
+  a { display:inline-block; margin-top:6px; color:var(--green-d); font-weight:600;
+      font-size:14px; text-decoration:underline; text-underline-offset:3px; }
+</style>
